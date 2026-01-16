@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shhh! Top Secret Surprise</title>
+    <style>
+        /* --- CSS STYLES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body, html {
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000; /* Black for fireworks, but image sits on top for pg1 */
+        }
+
+        /* --- PAGE 1: BACKGROUND --- */
+        .background-image {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            /* Make sure cake.png is in the folder! */
+            background-image: url('cake.png'); 
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            z-index: 0; /* Sits above body color */
+        }
+
+        /* --- LOGIN BOX --- */
+        .login-container {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+            width: 90%; max-width: 400px;
+            border: 3px solid #ffaddf; 
+            z-index: 10; /* Sits above background image */
+        }
+
+        h1 { color: #d63384; margin-bottom: 20px; }
+        p { color: #555; margin-bottom: 20px; }
+        .input-group { margin-bottom: 20px; }
+
+        input[type="password"], input[type="text"] {
+            width: 100%; padding: 12px;
+            border: 2px solid #ddd; border-radius: 8px;
+            font-size: 16px; outline: none;
+            transition: border-color 0.3s;
+        }
+        input[type="password"]:focus { border-color: #d63384; }
+        .hint { font-size: 0.8rem; color: #888; margin-top: 8px; font-style: italic; }
+
+        button {
+            width: 100%; padding: 12px;
+            background-color: #d63384; color: white;
+            border: none; border-radius: 8px;
+            font-size: 18px; font-weight: bold;
+            cursor: pointer; margin-top: 10px;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        button:hover { background-color: #b02a6c; }
+        button:active { transform: scale(0.98); }
+
+        .nav-btn {
+            background-color: transparent;
+            border: 2px solid white;
+            margin-top: 30px;
+            font-size: 1rem;
+        }
+        .nav-btn:hover { background-color: white; color: #2b1055; }
+
+        #error-popup {
+            margin-top: 20px; padding: 15px;
+            background-color: #ffcccc; color: #cc0000;
+            border: 2px solid #cc0000; border-radius: 8px;
+            font-weight: bold; font-size: 1.1rem; 
+        }
+
+        /* --- PAGE CONTAINERS --- */
+        .main-content {
+            height: 100vh;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            background-color: #fff5f8;
+            text-align: center;
+            padding: 20px;
+            z-index: 5;
+            animation: fadeIn 1s;
+        }
+
+        /* Mystical Gradient for Later Pages */
+        .final-content, .hero-content, .card-content, .story-content, .firework-content { 
+            min-height: 100vh; 
+            display: flex; flex-direction: column;
+            justify-content: flex-start; 
+            align-items: center;
+            background: radial-gradient(circle, #2b1055 0%, #000000 100%);
+            text-align: center;
+            padding: 20px;
+            padding-top: 40px; 
+            color: white; 
+            animation: fadeIn 2s;
+        }
+
+        /* Special Background for Fireworks */
+        .firework-content {
+            background: #000; /* Pure black for fireworks */
+            justify-content: center; /* Center vertically */
+            overflow: hidden;
+        }
+
+        .mystical-title {
+            color: #d8b4fe; 
+            text-shadow: 0 0 10px #753a88;
+            font-family: 'Courier New', monospace; 
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            z-index: 10;
+        }
+
+        /* --- ORACLE STYLES --- */
+        .magic-ball-container {
+            margin-top: 20px;
+            display: flex; flex-direction: column;
+            align-items: center; gap: 20px;
+        }
+        .oracle-wrapper {
+            position: relative; width: 300px; max-width: 80vw;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .oracle-img {
+            width: 100%; height: auto;
+            filter: drop-shadow(0 0 20px rgba(138, 43, 226, 0.6)); 
+        }
+        .answer-overlay {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%; text-align: center; color: #fff;
+            font-size: 1.1rem; font-weight: bold;
+            text-shadow: 0 0 5px #000, 0 0 10px #ff00de; 
+            pointer-events: none; opacity: 0;
+            transition: opacity 0.5s ease-in;
+        }
+        #question-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #8a2be2;
+            color: white; margin-bottom: 10px;
+        }
+        #ask-btn {
+            background: linear-gradient(45deg, #8a2be2, #4b0082);
+            box-shadow: 0 0 15px #8a2be2; border: none;
+        }
+
+        /* --- HERO STYLES --- */
+        .hero-img {
+            width: 300px;
+            border-radius: 20px;
+            border: 5px solid #d8b4fe;
+            box-shadow: 0 0 30px #d8b4fe;
+            margin: 20px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+        .funny-dialogue {
+            background-color: white; color: black;
+            padding: 15px; border-radius: 15px;
+            max-width: 400px; margin: 10px 0;
+            font-family: 'Comic Sans MS', 'Comic Sans', cursive;
+            position: relative;
+        }
+        .funny-dialogue::after {
+            content: ''; position: absolute;
+            bottom: 100%; left: 50%; margin-left: -10px;
+            border-width: 10px; border-style: solid;
+            border-color: transparent transparent white transparent;
+        }
+
+        /* --- CARD GAME STYLES --- */
+        .card-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 15px; margin-top: 20px; width: 100%; max-width: 600px;
+            margin-bottom: 30px;
+        }
+        .flip-card {
+            background-color: transparent; width: 100%; height: 350px; 
+            perspective: 1000px; cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative; width: 100%; height: 100%;
+            text-align: center; transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2); border-radius: 15px;
+        }
+        .flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute; width: 100%; height: 100%;
+            -webkit-backface-visibility: hidden; backface-visibility: hidden;
+            border-radius: 15px; overflow: hidden;
+        }
+        .flip-card-front img {
+            width: 100%; height: 100%; object-fit: cover;
+            border: 2px solid white; border-radius: 15px;
+        }
+        .flip-card-back {
+            background-color: white; color: #333; transform: rotateY(180deg);
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; padding: 15px;
+            overflow-y: auto; font-size: 0.9rem; line-height: 1.4;
+        }
+        .flower-text { font-size: 3rem; margin-bottom: 10px; }
+
+        /* --- BIG STORY CARD STYLE (Fixed Layout) --- */
+        .story-container {
+            width: 90%; 
+            max-width: 500px; 
+            /* Use viewport height so it fits on screen */
+            height: 70vh; 
+            min-height: 500px;
+            perspective: 1000px; 
+            cursor: pointer; 
+            margin-bottom: 20px;
+        }
+        
+        .story-back-text {
+            text-align: left; 
+            font-size: 0.9rem; 
+            line-height: 1.5;
+            font-family: 'Georgia', serif; 
+            padding: 20px;
+            /* Important: Scroll if text is too long */
+            overflow-y: auto; 
+            display: block; /* Ensures block layout for text */
+        }
+        
+        .story-title-card {
+            font-weight: bold; color: #2b1055; margin-bottom: 15px;
+            text-align: center; border-bottom: 2px solid #eee; padding-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        /* --- FIREWORKS CANVAS --- */
+        #fireworks-canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+        }
+        .final-message-container {
+            z-index: 10; /* Above fireworks */
+            background: rgba(0,0,0,0.5);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid gold;
+            box-shadow: 0 0 50px gold;
+        }
+        .final-big-text {
+            font-size: 3rem; color: gold; 
+            text-shadow: 0 0 20px #ff00de;
+            font-family: 'Arial Black', sans-serif;
+            animation: pulse 2s infinite;
+        }
+
+        /* UTILITIES */
+        .hidden { display: none !important; }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            25% { transform: translate(-3px, 0px) rotate(1deg); }
+            75% { transform: translate(3px, 0px) rotate(-1deg); }
+            100% { transform: translate(0px, 0px) rotate(0deg); }
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div class="background-image"></div>
+
+    <div class="login-container" id="login-box">
+        <h1>🎂 Hey Birthday Haver! 🎂</h1>
+        <p>To enter your surprise domain, you must prove your identity.</p>
+        <div class="input-group">
+            <input type="password" id="password-input" placeholder="Enter the secret code...">
+            <p class="hint">Hint: this is your nickname on messenger all small letters and letters only</p>
+        </div>
+        <button id="enter-btn">Unlock Surprise</button>
+        <div id="error-popup" class="hidden"><p>🚫 Wrong!!! Are you an impostor? Try again!! 🚫</p></div>
+    </div>
+
+    <div class="main-content hidden" id="main-surprise">
+        <h1>🎉 ACCESS GRANTED! 🎉</h1>
+        <p>You have successfully hacked into ZyraSite Birthday Site.</p>
+        <p>Are you ready for the Surprise?</p>
+        <br>
+        <button id="proceed-btn">YES! SHOW ME!</button>
+    </div>
+
+    <div class="final-content hidden" id="final-gift">
+        <h1 class="mystical-title">✨ The Birthday Oracle ✨</h1>
+        <p>The spirits are listening... Ask a Yes/No question, anything you want to know.</p>
+        <div class="magic-ball-container">
+            <input type="text" id="question-input" placeholder="Type your question here...">
+            <button id="ask-btn">Consult the Oracle</button>
+            <div class="oracle-wrapper" id="oracle-wrapper">
+                <img src="oracle.png" alt="Oracle" class="oracle-img">
+                <div id="answer-text" class="answer-overlay">8</div>
+            </div>
+        </div>
+        <button id="hero-btn" class="nav-btn">Are you done asking the crystal? <br>Proceed here to see your birthday hero hahaha</button>
+    </div>
+
+    <div class="hero-content hidden" id="hero-page">
+        <h1 class="mystical-title">🦸‍♀️ BEHOLD! THE BIRTHDAY GIRL! 🦸‍♀️</h1>
+        <div class="funny-dialogue">"I don't always celebrate birthdays, but when I do, I look fabulous."</div>
+        <img src="hero.jpg" alt="Birthday Hero" class="hero-img">
+        <div class="funny-dialogue">"Sources confirm: This human is officially aging like fine wine."</div>
+        <button id="surprise-btn" class="nav-btn" style="border-color: #d63384; color: #d63384; font-weight: bold;">Proceed to see another mindblowing surprise hahaha</button>
+    </div>
+
+    <div class="card-content hidden" id="card-page">
+        <h1 class="mystical-title">🃏 Pick a dress... Which one is your favorite? 🃏</h1>
+        <p>2 of these 4 beautiful images of you (well thank you) has a short message behind.</p>
+        <div class="card-grid">
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front"><img src="red1.jpg" alt="Red 1"></div>
+                    <div class="flip-card-back"><p>hello sisss happy happy birthday!!!, galing ko nohh may website kana hahahahha enjoy your day lang at sana lagi ka happy and healthy may god grant you all your wishes yieeee hahahahha 30 kanaaaaa when ang wedding??? invite moko ahhh.</p></div>
+                </div>
+            </div>
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front"><img src="red2.jpg" alt="Red 2"></div>
+                    <div class="flip-card-back" style="font-size: 0.75rem; padding: 10px;">
+                        <p>Happy Birthday! I was going to get you a very thoughtful gift, but then I remembered that having me as a best friend is already the greatest gift you could ever receive. You’re welcome!</p>
+                        <hr style="width: 50%; margin: 5px 0; border: 1px dashed #ccc;">
+                        <p>In fact, I’m such a good friend that I even gave you a whole fairytale makeover. Honestly, I’m the MVP for making you look that good. Don't worry about an actual birthday photoshoot today—I’ve already done the hard work for you. Just sit back, enjoy your new look, and stay grateful that you're lucky enough to know me!</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front"><img src="red3.jpg" alt="Red 3"></div>
+                    <div class="flip-card-back"><div class="flower-text">🌸🌺🌷</div><p>Just beautiful flowers for a beautiful birthday girl!</p></div>
+                </div>
+            </div>
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front"><img src="red4.jpg" alt="Red 4"></div>
+                    <div class="flip-card-back"><div class="flower-text">💐🌻🌹</div><p>Another bouquet just for you!</p></div>
+                </div>
+            </div>
+        </div>
+        <button id="story-btn" class="nav-btn">There is one last story to tell... Click here</button>
+    </div>
+
+    <div class="story-content hidden" id="story-page">
+        <h1 class="mystical-title">📖 The Chronicles of Us 📖</h1>
+        <p>Tap the image to read the legend...</p>
+        
+        <div class="story-container" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">
+                    <img src="us.jpg" alt="Us" style="border: 5px solid gold;">
+                </div>
+                <div class="flip-card-back story-back-text">
+                    <div class="story-title-card">A Tale of Two Besties and One Very Confused Moon Year 1524</div>
+                    <p>It was the night of Princess Emerald’s big birthday ball, and things were going… mostly right. Emerald (in the green) had spent three hours perfecting her "I’m the Birthday Girl, so bring me the largest cake" look. She was ready to glow under the moonlight of the Enchanted Balcony.</p>
+                    <br>
+                    <p>Then there was Princess Sapphire (in the blue). Sapphire wasn't exactly a "party person." While Emerald was practicing her royal wave, Sapphire was busy staring directly into the camera lens—which was strange, because cameras wouldn't be invented for another 400 years.</p>
+                    <br>
+                    <p>"Sapphire, you're breaking the fourth wall!" Emerald whispered, keeping her smile perfectly frozen. "Look at the moon! Look at the ivy! Look at anything but the invisible person holding the magic rectangle!"</p>
+                    <br>
+                    <p>Sapphire didn't budge. "I can't, Emerald. I think I’m stuck in a portrait frame. Also, did you notice the moon is exactly the same size as your head? It’s distracting."</p>
+                    <br>
+                    <p>Emerald let out a regal sigh. "It’s called composition, Sapphire. It’s my birthday, and if I want the moon to act as my personal spotlight, the moon will comply."</p>
+                    <br>
+                    <p>Just then, the Court Photographer (who was actually just a wizard with a very fast paintbrush) yelled, "Hold still! I'm trying to find a filter that makes the velvet look softer!"</p>
+                    <br>
+                    <p>And so they stood. Emerald, radiant and ready for cake; Sapphire, wondering if she left the dungeon oven on; and a moon that was trying its very best to be a halo. It was the most awkward, beautiful, and slightly-photoshopped-looking birthday in the history of the kingdom.</p>
+                </div>
+            </div>
+        </div>
+
+        <button id="final-btn" class="nav-btn" style="border: 2px solid gold; color: gold;">Click for the Grand Finale!</button>
+    </div>
+
+    <div class="firework-content hidden" id="final-page">
+        <canvas id="fireworks-canvas"></canvas>
+        <div class="final-message-container">
+            <h1 class="final-big-text">Happy 25th Birthday Sissss!</h1>
+            <p style="color: white; margin-top: 10px;">(P.S. May bayad to ahh Charoott! HAHAHAHAHA)</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Configuration
+            const correctPassword = "dzyrable";
+            
+            // Navigation Elements
+            const passwordInput = document.getElementById('password-input');
+            const enterBtn = document.getElementById('enter-btn');
+            const proceedBtn = document.getElementById('proceed-btn');
+            const askBtn = document.getElementById('ask-btn'); 
+            const heroBtn = document.getElementById('hero-btn');
+            const surpriseBtn = document.getElementById('surprise-btn'); 
+            const storyBtn = document.getElementById('story-btn');
+            const finalBtn = document.getElementById('final-btn');
+
+            // Pages
+            const loginBox = document.getElementById('login-box');
+            const mainSurprise = document.getElementById('main-surprise');
+            const finalGift = document.getElementById('final-gift');
+            const heroPage = document.getElementById('hero-page');
+            const cardPage = document.getElementById('card-page');
+            const storyPage = document.getElementById('story-page');
+            const finalPage = document.getElementById('final-page');
+            const bgImage = document.querySelector('.background-image');
+            const errorPopup = document.getElementById('error-popup');
+            
+            // Oracle
+            const questionInput = document.getElementById('question-input'); 
+            const answerText = document.getElementById('answer-text');
+            const oracleWrapper = document.getElementById('oracle-wrapper');
+
+            // --- NAVIGATION LOGIC ---
+            function checkPassword() {
+                if (passwordInput.value === correctPassword) {
+                    loginBox.classList.add('hidden');
+                    bgImage.style.display = "none"; 
+                    mainSurprise.classList.remove('hidden');
+                } else {
+                    denyAccess();
+                }
+            }
+            function denyAccess() {
+                errorPopup.classList.remove('hidden');
+                loginBox.style.animation = 'shake 0.5s';
+                passwordInput.value = "";
+                setTimeout(() => { loginBox.style.animation = ''; }, 500);
+                setTimeout(() => { errorPopup.classList.add('hidden'); }, 3000);
+            }
+
+            // Page Switchers
+            proceedBtn.addEventListener('click', () => { mainSurprise.classList.add('hidden'); finalGift.classList.remove('hidden'); });
+            heroBtn.addEventListener('click', () => { finalGift.classList.add('hidden'); heroPage.classList.remove('hidden'); });
+            surpriseBtn.addEventListener('click', () => { heroPage.classList.add('hidden'); cardPage.classList.remove('hidden'); });
+            storyBtn.addEventListener('click', () => { cardPage.classList.add('hidden'); storyPage.classList.remove('hidden'); });
+            
+            finalBtn.addEventListener('click', () => { 
+                storyPage.classList.add('hidden'); 
+                finalPage.classList.remove('hidden'); 
+                startFireworks(); // Start the show!
+            });
+
+            enterBtn.addEventListener('click', checkPassword);
+            passwordInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') checkPassword(); });
+
+            // --- ORACLE LOGIC (FULL LIST RESTORED) ---
+            askBtn.addEventListener('click', () => {
+                if(questionInput.value.trim() === "") { alert("Type a question!"); return; }
+                oracleWrapper.style.animation = "shake 0.5s";
+                answerText.style.opacity = "0"; 
+                setTimeout(() => {
+                    oracleWrapper.style.animation = ""; 
+                    const answers = [
+                        "YASSSS QUEEN! 👑",
+                        "Nah, girl. Just nah.",
+                        "Ask me again after I've had cake. 🍰",
+                        "Sure... if you pay me $5.",
+                        "Only if you promise to share your gifts.",
+                        "Absolutely! (Just kidding, NO).",
+                        "My sources say... maybe? IDK.",
+                        "Why are you asking me? Go ask your mom.",
+                        "100% YES!",
+                        "It is certain (unless I change my mind).",
+                        "Outlook: Sparkly! ✨",
+                        "Don't count on it, bestie.",
+                        "I'm on a break. Try again later.",
+                        "Because it's your birthday... YES! 🎂",
+                        "The spirits say... 'New phone, who dis?'",
+                        "You already know the answer to that.",
+                        "Does a bear like honey? YES!",
+                        "Computer says NO."
+                    ];
+                    answerText.innerText = answers[Math.floor(Math.random() * answers.length)];
+                    answerText.style.opacity = "1";
+                }, 500);
+            });
+
+            // --- FIREWORKS LOGIC (Canvas) ---
+            function startFireworks() {
+                const canvas = document.getElementById('fireworks-canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+
+                let particles = [];
+                function createFirework(x, y) {
+                    const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00de', '#00ffff'];
+                    for (let i = 0; i < 50; i++) {
+                        particles.push({
+                            x: x, y: y,
+                            color: colors[Math.floor(Math.random() * colors.length)],
+                            radius: Math.random() * 3 + 1,
+                            speedX: Math.random() * 6 - 3,
+                            speedY: Math.random() * 6 - 3,
+                            life: 100
+                        });
+                    }
+                }
+
+                function animate() {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'; // Fade effect
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    particles.forEach((p, index) => {
+                        p.x += p.speedX;
+                        p.y += p.speedY;
+                        p.life--;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                        ctx.fillStyle = p.color;
+                        ctx.fill();
+                        if (p.life <= 0) particles.splice(index, 1);
+                    });
+
+                    // Random auto fireworks
+                    if (Math.random() < 0.05) {
+                        createFirework(Math.random() * canvas.width, Math.random() * canvas.height);
+                    }
+                    requestAnimationFrame(animate);
+                }
+                animate();
+            }
+        });
+    </script>
+</body>
+</html>
